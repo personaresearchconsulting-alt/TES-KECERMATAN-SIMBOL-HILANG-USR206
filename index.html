@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Latihan Tes Kecermatan Huruf Hilang Lengkap</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0b2340;
+            --accent: #d4a017;
+            --bg: #f1f5f9;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .container {
+            width: 90%;
+            max-width: 500px;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            border-top: 8px solid var(--primary);
+        }
+        .brand { font-weight: bold; color: var(--primary); margin-bottom: 1rem; }
+        h2 { color: var(--primary); font-size: 1.2rem; margin-bottom: 1.5rem; text-transform: uppercase; line-height: 1.4; }
+        .input-group { margin-bottom: 1.5rem; text-align: left; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #444; font-size: 0.9rem; }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        input:focus { border-color: var(--accent); outline: none; }
+        button {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        button:hover { background: #153a66; }
+        .footer {
+            margin-top: 2rem;
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.5;
+        }
+        .error { color: #e74c3c; font-size: 0.85rem; margin-top: 0.8rem; display: none; background: #fdf2f2; padding: 10px; border-radius: 5px; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="brand">@persona.research.id</div>
+    <h2>Latihan Tes Kecermatan<br>Huruf Hilang Lengkap</h2>
+
+    <div id="access-area">
+        <div class="input-group">
+            <label>Pilih Paket Soal:</label>
+            <select id="file-selector">
+                <option value="huruf_mudah_2.html">Huruf Hilang - Mudah 2</option>
+                <option value="huruf_adv_3.html">Huruf Hilang - Advanced 3</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Masukkan Password:</label>
+            <input type="password" id="password" placeholder="Password akses...">
+            <div id="error-msg" class="error"></div>
+        </div>
+        <button onclick="checkAccess()">MULAI LATIHAN</button>
+    </div>
+
+    <div class="footer">
+        Persona Research & Consulting<br>
+        <strong>CS: 087742515786</strong>
+    </div>
+</div>
+
+<script>
+    function checkAccess() {
+        const passInput = document.getElementById('password').value;
+        const fileInput = document.getElementById('file-selector').value;
+        const errorMsg = document.getElementById('error-msg');
+        
+        // --- KONFIGURASI ---
+        const correctPass = "06071202";
+        const daysToExpire = 7;
+        // -------------------
+
+        const now = new Date().getTime();
+        
+        // Cek Password
+        if (passInput !== correctPass) {
+            errorMsg.innerText = "Password salah!";
+            errorMsg.style.display = "block";
+            return;
+        }
+
+        // Simpan data login di browser untuk hitung mundur 7 hari
+        let expiryDate = localStorage.getItem('persona_expiry_v3');
+
+        if (!expiryDate) {
+            const expireAt = now + (daysToExpire * 24 * 60 * 60 * 1000);
+            localStorage.setItem('persona_expiry_v3', expireAt);
+            expiryDate = expireAt;
+        }
+
+        // Cek apakah sudah expired
+        if (now > parseInt(expiryDate)) {
+            errorMsg.innerText = "Masa akses 7 hari Anda telah habis.";
+            errorMsg.style.display = "block";
+            return;
+        }
+
+        // Jika OK, pindah halaman
+        errorMsg.style.display = "none";
+        window.location.href = fileInput;
+    }
+</script>
+
+</body>
+</html>
