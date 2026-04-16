@@ -10,6 +10,7 @@
             --primary: #0b2340;
             --accent: #d4a017;
             --bg: #f1f5f9;
+            --danger: #e74c3c;
         }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -24,7 +25,7 @@
         }
         .container {
             width: 90%;
-            max-width: 500px;
+            max-width: 450px;
             background: white;
             padding: 2.5rem;
             border-radius: 15px;
@@ -32,10 +33,10 @@
             text-align: center;
             border-top: 8px solid var(--primary);
         }
-        .brand { font-weight: bold; color: var(--primary); margin-bottom: 1rem; }
+        .brand { font-weight: bold; color: var(--primary); margin-bottom: 1rem; letter-spacing: 1px; }
         h2 { color: var(--primary); font-size: 1.2rem; margin-bottom: 1.5rem; text-transform: uppercase; line-height: 1.4; }
-        .input-group { margin-bottom: 1.5rem; text-align: left; }
-        label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #444; font-size: 0.9rem; }
+        .input-group { margin-bottom: 1.2rem; text-align: left; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 600; color: #444; font-size: 0.85rem; }
         input, select {
             width: 100%;
             padding: 12px;
@@ -43,6 +44,7 @@
             border-radius: 8px;
             box-sizing: border-box;
             font-size: 1rem;
+            transition: 0.3s;
         }
         input:focus { border-color: var(--accent); outline: none; }
         button {
@@ -57,15 +59,26 @@
             cursor: pointer;
             transition: 0.3s;
             margin-top: 10px;
+            box-shadow: 0 4px 6px rgba(11, 35, 64, 0.2);
         }
-        button:hover { background: #153a66; }
+        button:hover { background: #153a66; transform: translateY(-1px); }
         .footer {
             margin-top: 2rem;
             font-size: 0.85rem;
             color: #666;
             line-height: 1.5;
+            border-top: 1px solid #eee;
+            padding-top: 1rem;
         }
-        .error { color: #e74c3c; font-size: 0.85rem; margin-top: 0.8rem; display: none; background: #fdf2f2; padding: 10px; border-radius: 5px; border: 1px solid #f5c6cb; }
+        .info-box { 
+            margin-top: 1rem; 
+            font-size: 0.85rem; 
+            padding: 10px; 
+            border-radius: 5px; 
+            display: none; 
+        }
+        .error { background: #fdf2f2; color: var(--danger); border: 1px solid #f5c6cb; }
+        .status { background: #eef9f1; color: #2ecc71; border: 1px solid #c3e6cb; margin-bottom: 1rem; }
     </style>
 </head>
 <body>
@@ -74,18 +87,20 @@
     <div class="brand">@persona.research.id</div>
     <h2>Latihan Tes Kecermatan<br>Huruf Hilang Lengkap</h2>
 
+    <div id="status-area" class="info-box status"></div>
+
     <div id="access-area">
         <div class="input-group">
-            <label>Pilih Paket Soal:</label>
+            <label><i class="fas fa-book-open"></i> Pilih Paket Soal:</label>
             <select id="file-selector">
                 <option value="huruf_mudah_2.html">Huruf Hilang - Mudah 2</option>
                 <option value="huruf_adv_3.html">Huruf Hilang - Advanced 3</option>
             </select>
         </div>
         <div class="input-group">
-            <label>Masukkan Password:</label>
+            <label><i class="fas fa-key"></i> Masukkan Password:</label>
             <input type="password" id="password" placeholder="Password akses...">
-            <div id="error-msg" class="error"></div>
+            <div id="error-msg" class="info-box error"></div>
         </div>
         <button onclick="checkAccess()">MULAI LATIHAN</button>
     </div>
@@ -97,6 +112,30 @@
 </div>
 
 <script>
+    // Jalankan pengecekan sisa waktu saat halaman dimuat
+    window.onload = function() {
+        const correctPass = "06071202"; // Harus sama dengan password di fungsi checkAccess
+        const expiryDate = localStorage.getItem('expiry_' + correctPass);
+        const statusArea = document.getElementById('status-area');
+
+        if (expiryDate) {
+            const now = new Date().getTime();
+            const distance = parseInt(expiryDate) - now;
+
+            if (distance > 0) {
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                
+                statusArea.style.display = "block";
+                statusArea.innerHTML = `<i class="fas fa-clock"></i> Sisa masa aktif: <b>${days} Hari, ${hours} Jam</b>`;
+            } else {
+                statusArea.style.display = "block";
+                statusArea.className = "info-box error";
+                statusArea.innerHTML = `<i class="fas fa-exclamation-triangle"></i> Masa akses Anda telah habis.`;
+            }
+        }
+    };
+
     function checkAccess() {
         const passInput = document.getElementById('password').value;
         const fileInput = document.getElementById('file-selector').value;
@@ -104,35 +143,36 @@
         
         // --- KONFIGURASI ---
         const correctPass = "06071202";
-        const daysToExpire = 7;
+        const daysLimit = 7;
         // -------------------
 
         const now = new Date().getTime();
         
-        // Cek Password
+        // 1. Validasi Password
         if (passInput !== correctPass) {
             errorMsg.innerText = "Password salah!";
             errorMsg.style.display = "block";
             return;
         }
 
-        // Simpan data login di browser untuk hitung mundur 7 hari
-        let expiryDate = localStorage.getItem('persona_expiry_v3');
+        // 2. Kelola Expiry Berdasarkan Password
+        let expiryDate = localStorage.getItem('expiry_' + correctPass);
 
         if (!expiryDate) {
-            const expireAt = now + (daysToExpire * 24 * 60 * 60 * 1000);
-            localStorage.setItem('persona_expiry_v3', expireAt);
+            // Jika login pertama kali dengan password ini, buat masa aktif baru
+            const expireAt = now + (daysLimit * 24 * 60 * 60 * 1000);
+            localStorage.setItem('expiry_' + correctPass, expireAt);
             expiryDate = expireAt;
         }
 
-        // Cek apakah sudah expired
+        // 3. Cek Apakah Sudah Expired
         if (now > parseInt(expiryDate)) {
-            errorMsg.innerText = "Masa akses 7 hari Anda telah habis.";
+            errorMsg.innerText = "Maaf, masa akses 7 hari untuk password ini telah habis.";
             errorMsg.style.display = "block";
             return;
         }
 
-        // Jika OK, pindah halaman
+        // 4. Jika Lolos, Arahkan ke File Soal
         errorMsg.style.display = "none";
         window.location.href = fileInput;
     }
